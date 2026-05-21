@@ -80,18 +80,12 @@ const products = [
 ];
 
 async function main() {
-  console.log('Cargando productos...');
-
-  for (const product of products) {
-    await prisma.product.upsert({
-      where: { id: 0 }, // force create
-      update: {},
-      create: product,
-    });
+  const existing = await prisma.product.count();
+  if (existing > 0) {
+    console.log(`Ya hay ${existing} productos en la base de datos. Seed omitido.`);
+    return;
   }
 
-  // Use createMany for cleaner approach
-  await prisma.product.deleteMany();
   await prisma.product.createMany({ data: products });
 
   const count = await prisma.product.count();
